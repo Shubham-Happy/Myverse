@@ -1,0 +1,25 @@
+<div class="text-center mb-12">
+    <h1 class="text-4xl font-bold mb-4">Select a Template</h1>
+    <p class="text-lg text-primary/60">Choose a document to get started.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {{#each templates}}
+    <div
+        class="group bg-white rounded-lg p-6 border border-[#E5E5E5] hover:border-primary/20 hover:shadow-lg transition-all duration-300 flex flex-col h-full">
+        <div
+            class="size-12 rounded-lg bg-[#FFFCF5] border border-[#E5E5E5] flex items-center justify-center mb-4 text-primary">
+            <span class="material-symbols-outlined">description</span>
+        </div>
+        <h3 class="text-lg font-bold mb-2">{{this.title}}</h3>
+        <p class="text-sm text-primary/60 mb-6 flex-grow">{{this.description}}</p>
+        <div class="flex items-center justify-between mt-auto">
+            <span class="text-xs font-semibold px-2 py-1 bg-gray-100 rounded">{{this.category}}</span>
+            <a href="/templates/{{this.slug}}"
+                class="flex items-center gap-2 text-sm font-bold group-hover:translate-x-1 transition-transform">
+                Generate <span class="material-symbols-outlined text-[18px]">arrow_right_alt</span>
+            </a>
+        </div>
+    </div>
+    {{/each}}
+</div>

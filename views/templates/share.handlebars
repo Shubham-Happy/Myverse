@@ -1,0 +1,28 @@
+<div class="max-w-2xl mx-auto text-center py-12">
+    <div class="size-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+        <span class="material-symbols-outlined text-3xl">check_circle</span>
+    </div>
+
+    <h1 class="text-3xl font-bold mb-4">Document Generated!</h1>
+    <p class="text-lg text-primary/60 mb-8">{{doc.template.title}} is ready for download.</p>
+
+    <div class="bg-white p-6 rounded-xl border border-[#E5E5E5] shadow-sm mb-8">
+        <a href="/download/{{doc.shareToken}}"
+            class="block w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary/90 transition-colors mb-3">
+            Download PDF
+        </a>
+        <button onclick="copyLink()"
+            class="block w-full border border-primary text-primary font-bold py-3 rounded-lg hover:bg-gray-50 transition-colors">
+            Copy Share Link
+        </button>
+    </div>
+
+    <a href="/templates" class="text-primary hover:underline">Generate another document</a>
+</div>
+
+<script>
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href);
+        alert('Link copied to clipboard!');
+    }
+</script>

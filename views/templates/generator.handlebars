@@ -1,0 +1,93 @@
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <a href="/templates" class="text-sm text-primary/60 hover:text-primary mb-4 inline-block">&larr; Back to
+            templates</a>
+        <h1 class="text-3xl font-bold mb-2">{{template.title}}</h1>
+        <p class="text-primary/60">{{template.description}}</p>
+    </div>
+
+    <div class="bg-white border border-[#E5E5E5] rounded-xl p-8 shadow-sm">
+        <form id="generateForm" class="space-y-6">
+            <input type="hidden" name="templateSlug" value="{{template.slug}}">
+
+            {{#each schema.fields}}
+            <div>
+                <label class="block text-sm font-bold mb-2">{{this.label}}</label>
+                {{#if (eq this.type "textarea")}}
+                <textarea name="{{this.name}}"
+                    class="w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary" rows="4"
+                    required></textarea>
+                {{else if (eq this.type "select")}}
+                <select name="{{this.name}}"
+                    class="w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary">
+                    {{#each this.options}}
+                    <option value="{{this}}">{{this}}</option>
+                    {{/each}}
+                </select>
+                {{else}}
+                <input type="{{this.type}}" name="{{this.name}}"
+                    class="w-full rounded-lg border-gray-300 focus:border-primary focus:ring-primary" required>
+                {{/if}}
+            </div>
+            {{/each}}
+
+            <div class="pt-4 border-t border-gray-100">
+                <button type="submit" id="submitBtn"
+                    class="w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+                    <span>Generate Document</span>
+                </button>
+            </div>
+        </form>
+
+        <div id="loading" class="hidden text-center py-4">
+            <span class="material-symbols-outlined animate-spin">refresh</span> Generating PDF...
+        </div>
+    </div>
+</div>
+
+<script>
+    // Handlebars helper for select equality check
+    // (In client-side simple script, manual logic needed if HB not hydrated client-side)
+
+    document.getElementById('generateForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const form = e.target;
+
+        btn.classList.add('hidden');
+        loading.classList.remove('hidden');
+
+        // Gather data
+        const formData = new FormData(form);
+        const inputData = {};
+        for (let [key, value] of formData.entries()) {
+            if (key !== 'templateSlug') inputData[key] = value;
+        }
+
+        try {
+            const res = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    templateSlug: formData.get('templateSlug'),
+                    inputData
+                })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                window.location.href = data.shareUrl;
+            } else {
+                alert('Error: ' + (data.details ? JSON.stringify(data.details) : data.error));
+                btn.classList.remove('hidden');
+                loading.classList.add('hidden');
+            }
+        } catch (err) {
+            alert('Network error');
+            btn.classList.remove('hidden');
+            loading.classList.add('hidden');
+        }
+    });
+</script>

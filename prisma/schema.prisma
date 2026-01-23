@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Enums matched to requirements
+model DocumentTemplate {
+  id           String    @id @default(uuid())
+  slug         String    @unique
+  title        String
+  description  String
+  category     String    // Enum Category handled in app
+  riskLevel    String    @map("risk_level") // Enum RiskLevel handled in app
+  isActive     Boolean   @default(true) @map("is_active")
+  templateHtml String    @map("template_html")
+  schemaJson   String    @map("schema_json")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  generatedDocuments GeneratedDocument[]
+
+  @@map("document_templates")
+}
+
+model GeneratedDocument {
+  id            String         @id @default(uuid())
+  templateId    String         @map("template_id")
+  userId        String?        @map("user_id")
+  inputDataJson String         @map("input_data_json")
+  pdfPath       String?        @map("pdf_path")
+  shareToken    String         @unique @map("share_token")
+  status        String         @default("GENERATED") // Enum DocumentStatus handled in app
+  errorMessage  String?        @map("error_message")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  expiresAt     DateTime?      @map("expires_at")
+
+  template DocumentTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([shareToken])
+  @@map("generated_documents")
+}
